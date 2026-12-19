@@ -1,0 +1,36 @@
+# Launcher (MTC-MMX-065): opens the private source with a read-only key and runs its steps. Nothing else.
+name: Build and Deploy Gatsby V5
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_target:
+        description: Deployment target
+        required: true
+        type: choice
+        options:
+          - live
+          - prev
+          - auth-live
+          - auth-prev
+          - mock
+          - auth-mock
+      mock_domain:
+        description: Mock subdomain or full domain (used only for mock/auth-mock)
+        required: false
+        type: string
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VARS_JSON: ${{ toJSON(vars) }}
+      SECRETS_JSON: ${{ toJSON(secrets) }}
+    steps:
+      - name: Open the private source
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.SOURCE_REPO }}
+          ssh-key: ${{ secrets.SOURCE_READ_KEY }}
+      - name: Run it
+        uses: ./.github/actions/deploy
